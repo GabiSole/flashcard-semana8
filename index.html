@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Semana 8 - Funcional</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #2d5a2d;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            color: #155724;
+        }
+        .flashcard-container {
+            perspective: 1200px;
+            width: min(90vw, 500px);
+            height: 350px;
+            margin-bottom: 30px;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s ease;
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        .side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.3);
+            border: 3px solid transparent;
+        }
+        .front {
+            background: linear-gradient(145deg, #f0f8f0, #e8f5e8);
+            border-color: #28a745;
+        }
+        .back {
+            background: linear-gradient(145deg, #d4edda, #c3e6cb);
+            border-color: #20c997;
+            transform: rotateY(180deg);
+        }
+        .side h2 {
+            margin: 0;
+            font-size: 1.3em;
+            line-height: 1.4;
+            color: #155724;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+            min-width: 120px;
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+            background: linear-gradient(135deg, #218838, #1ea085);
+        }
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .counter {
+            background: rgba(255,255,255,0.9);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #28a745;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        @media (max-width: 600px) {
+            .flashcard-container { height: 300px; }
+            .side { padding: 20px; }
+            .side h2 { font-size: 1.1em; }
+            button { padding: 12px 20px; min-width: 100px; font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="counter" id="counter">1 / 21</div>
+    <h1 class="header">Flashcards Semana 8</h1>
+    <div class="flashcard-container">
+        <div class="flashcard" id="card">
+            <div class="side front" id="front">
+                <h2 id="front-text">¡Haz clic en Voltear!</h2>
+            </div>
+            <div class="side back" id="back">
+                <h2 id="back-text"></h2>
+            </div>
+        </div>
+    </div>
+    <div class="controls">
+        <button id="prev" disabled>← Anterior</button>
+        <button id="flip">🔄 Voltear</button>
+        <button id="next">Siguiente →</button>
+    </div>
+
+    <script>
+        const flashcards = [
+            {"front": "¿Cómo se definen las habilidades que no son específicas a una tarea o disciplina y resultan exportables entre diversos ámbitos de la vida?", "back": "Habilidades transversales"},
+            {"front": "¿Qué factor de desarrollo de habilidades se refiere a la relación entre los requerimientos del cargo y las destrezas de cada persona?", "back": "Interacción entre características personales y del trabajo"},
+            {"front": "¿Cuál es la diferencia fundamental entre el emprendimiento y el intraemprendimiento según el contexto de la acción?", "back": "El emprendimiento se vincula a la persona y el intraemprendimiento a la organización"},
+            {"front": "En una cultura intraemprendedora, ¿qué variable evalúa si se recompensa económicamente a los colaboradores por generar nuevas ideas?", "back": "Compensación e incentivos"},
+            {"front": "Variable de la cultura organizacional: Tolerancia al riesgo y a los errores", "back": "Definición: Valoración positiva de quienes asumen riesgos calculados, incluso ante posibles equivocaciones"},
+            {"front": "¿Qué aspecto de la cultura organizacional fomenta la formación espontánea de equipos entre diferentes áreas o niveles jerárquicos?", "back": "Trabajo en equipo"},
+            {"front": "¿Bajo qué condición las directivas permiten que los colaboradores usen tiempo laboral para planificar proyectos autoiniciados?", "back": "Soporte de la gerencia y flexibilidad estructural"},
+            {"front": "¿Por qué la confianza en uno mismo es un requisito imprescindible para el perfil emprendedor?", "back": "Porque es la base necesaria para lograr que los demás confíen en el proyecto"},
+            {"front": "En el perfil emprendedor, ¿qué concepto describe la capacidad de mantenerse y hacer crecer un proyecto tras el inicio?", "back": "Determinación"},
+            {"front": "¿Qué técnica comunicacional se caracteriza por utilizar breves espacios de tiempo para poner en marcha una idea o proyecto?", "back": "Elevator Pitch (o discurso en el ascensor)"},
+            {"front": "¿Cuál es el primer paso sugerido para diseñar un Elevator Pitch efectivo?", "back": "Diseñar una pregunta o afirmación sorprendente que llame la atención"},
+            {"front": "¿Qué acción debe realizarse en el paso final (paso 7) de un Elevator Pitch?", "back": "Llamada a la acción"},
+            {"front": "Además del mensaje, ¿qué otro elemento es igual de importante para que el Elevator Pitch parezca un discurso natural?", "back": "La puesta en escena (práctica y memorización)"},
+            {"front": "Según la introducción del material, ¿con qué se relaciona el talento emprendedor más allá de la creación de empresas?", "back": "Con la generación de ideas y toma de decisiones en elecciones cotidianas"},
+            {"front": "¿Qué efecto tiene la tecnologización en el mercado laboral respecto a los trabajos de baja preparación?", "back": "Disminución y precarización de dichos puestos laborales"},
+            {"front": "Concepto: Aprendizaje Autónomo", "back": "Significado en el entorno laboral: Disposición a identificar mejoras y desarrollar círculos virtuosos de ensayo-error"},
+            {"front": "¿Qué capacidad implica reflexionar y asumir con responsabilidad las consecuencias de los actos propios en el emprendimiento?", "back": "Responsabilidad"},
+            {"front": "¿Qué ventaja tiene la tecnologización según el material, además del aumento de la productividad?", "back": "Surgimiento de nuevos puestos vinculados al pensamiento lógico y creativo"},
+            {"front": "¿Cuál es la característica de las habilidades transversales referida a su capacidad de ser trasladadas entre contextos?", "back": "Son reutilizables"},
+            {"front": "En el Elevator Pitch, ¿en qué paso se debe explicar quién es el emisor y cuál es su trabajo en la institución?", "back": "Paso 2"},
+            {"front": "¿Qué factor psicológico se considera una gran ventaja para empezar el camino emprendedor según el texto?", "back": "Tener una personalidad inquieta que busque nuevas soluciones"}
+        ];
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const elements = {
+            counter: document.getElementById('counter'),
+            front: document.getElementById('front-text'),
+            back: document.getElementById('back-text'),
+            card: document.getElementById('card'),
+            prev: document.getElementById('prev'),
+            next: document.getElementById('next'),
+            flip: document.getElementById('flip')
+        };
+
+        function loadCard() {
+            elements.front.textContent = flashcards[currentIndex].front;
+            elements.back.textContent = flashcards[currentIndex].back;
+            elements.counter.textContent = `${currentIndex + 1} / ${flashcards.length}`;
+            elements.prev.disabled = currentIndex === 0;
+            elements.next.disabled = currentIndex === flashcards.length - 1;
+            if (isFlipped) toggleFlip();
+        }
+
+        function toggleFlip() {
+            isFlipped = !isFlipped;
+            elements.card.classList.toggle('flipped', isFlipped);
+            elements.flip.textContent = isFlipped ? '🔄 Voltear' : '🔄 Voltear';
+        }
+
+        elements.flip.onclick = toggleFlip;
+        elements.prev.onclick = () => { if (currentIndex > 0) { currentIndex--; loadCard(); } };
+        elements.next.onclick = () => { if (currentIndex < flashcards.length - 1) { currentIndex++; loadCard(); } };
+
+        // Cargar primera tarjeta
+        loadCard();
+    </script>
+</body>
+</html>
